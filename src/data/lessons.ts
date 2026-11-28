@@ -5,9 +5,9 @@ import type { Lesson } from '../types';
  * checks — структурные правила: проверяются по очищенному от комментариев коду.
  */
 export const lessonsByCourse: Record<string, Lesson[]> = {
-  basics: [
+  html5: [
     {
-      id: 'basics-1',
+      id: 'html-1',
       title: 'Каркас HTML-документа',
       goal: 'Собери минимальную страницу: объяви тип документа, корневой тег и тело.',
       checks: [
@@ -38,7 +38,7 @@ export const lessonsByCourse: Record<string, Lesson[]> = {
       hint: 'Порядок такой: <!DOCTYPE html> → <html> → <head> и <body>.',
     },
     {
-      id: 'basics-2',
+      id: 'html-2',
       title: 'Заголовок и абзац',
       goal: 'Добавь в body заголовок первого уровня и короткий абзац о себе.',
       checks: [
@@ -63,7 +63,7 @@ export const lessonsByCourse: Record<string, Lesson[]> = {
       hint: 'Заголовок — <h1>, текст — <p>, оба закрываются.',
     },
     {
-      id: 'basics-3',
+      id: 'html-3',
       title: 'Ссылка и изображение',
       goal: 'Поставь ссылку на сайт и картинку с адресом src.',
       checks: [
@@ -84,7 +84,7 @@ export const lessonsByCourse: Record<string, Lesson[]> = {
       hint: 'У ссылки обязателен href, у картинки — src.',
     },
     {
-      id: 'basics-4',
+      id: 'html-4',
       title: 'Список дел',
       goal: 'Сверстай нумерованный список из трёх пунктов.',
       checks: [
@@ -105,8 +105,11 @@ export const lessonsByCourse: Record<string, Lesson[]> = {
         '<ol>\n  <li>Выучить HTML</li>\n  <li>Понять CSS</li>\n  <li>Написать скрипт</li>\n</ol>',
       hint: 'Пункты вставляются внутрь <ol> или <ul> как <li>.',
     },
+  ],
+
+  css3: [
     {
-      id: 'basics-5',
+      id: 'css-1',
       title: 'Первые стили',
       goal: 'Подключи блок style и задай абзацу цвет и внутренний отступ.',
       checks: [
@@ -131,8 +134,11 @@ export const lessonsByCourse: Record<string, Lesson[]> = {
         '<style>\n  p {\n    color: #00d2ff;\n    padding: 12px;\n  }\n</style>\n<p>Текст</p>',
       hint: 'Правило выглядит так: p { color: #00d2ff; padding: 12px; }',
     },
+  ],
+
+  javascript: [
     {
-      id: 'basics-6',
+      id: 'js-1',
       title: 'Оживляем кнопку',
       goal: 'Подключи скрипт: найди кнопку по id и поменяй её текст по клику.',
       checks: [

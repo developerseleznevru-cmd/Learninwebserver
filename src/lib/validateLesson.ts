@@ -93,7 +93,7 @@ const jsSyntaxIssues = (code: string): string[] => {
 };
 
 const modeFor = (courseId: string): Mode => {
-  if (courseId === 'basics') return 'html';
+  if (courseId === 'html5' || courseId === 'css3' || courseId === 'javascript') return 'html';
   if (courseId === 'python') return 'python';
   if (courseId === 'sql') return 'sql';
   if (courseId === 'nodejs' || courseId === 'typescript' || courseId === 'react') return 'js';
@@ -123,7 +123,7 @@ export const validateLesson = (
   if (courseId === 'python') issues.push(...pythonIssues(clean));
   if (courseId === 'nodejs') issues.push(...jsSyntaxIssues(clean));
 
-  if (courseId === 'basics' && lesson.id === 'basics-6') {
+  if (courseId === 'javascript' && lesson.id === 'js-1') {
     const script = clean.match(/<script[^>]*>([\s\S]*?)<\/script>/i)?.[1] ?? '';
     if (script.trim()) issues.push(...jsSyntaxIssues(script));
   }

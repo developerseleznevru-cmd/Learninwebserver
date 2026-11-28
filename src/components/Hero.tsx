@@ -1,6 +1,6 @@
 import type { CSSProperties } from 'react';
 import { motion } from 'framer-motion';
-import { Clock, Flame, LogIn, Target, Zap } from 'lucide-react';
+import { Clock, Flame, Search, Target, Zap } from 'lucide-react';
 import { useAuth } from '../auth/AuthContext';
 import { currentUser } from '../data/mockData';
 import ProgressBar from './ProgressBar';
@@ -82,15 +82,27 @@ export default function Hero({ onLoginClick }: HeroProps) {
               </span>
             </>
           ) : (
-            <button
-              type="button"
-              onClick={onLoginClick}
-              className="neon-btn inline-flex items-center gap-2 rounded-lg border border-cyan-400/60 bg-cyan-400/10 px-4 py-2.5 text-sm font-semibold text-cyan-200"
-              style={{ ['--glow-rgb' as string]: '0,210,255' }}
+            /* Поле фильтрации курсов (пока без функционала) + кнопка поиска */
+            <form
+              role="search"
+              onSubmit={(event) => event.preventDefault()}
+              className="flex w-full max-w-md items-center gap-2"
             >
-              <LogIn className="h-4 w-4" />
-              Войти или зарегистрироваться
-            </button>
+              <input
+                type="text"
+                placeholder="Фильтр курсов…"
+                aria-label="Фильтр курсов"
+                className="min-w-0 flex-1 rounded-lg border border-slate-800 bg-slate-900/60 px-3.5 py-2.5 text-sm text-slate-200 transition-colors outline-none placeholder:text-slate-500 focus:border-cyan-400/60 focus:shadow-[0_0_14px_rgba(0,210,255,0.25)]"
+              />
+              <button
+                type="submit"
+                aria-label="Найти курс"
+                className="neon-btn grid h-10 w-10 shrink-0 place-items-center rounded-lg border border-cyan-400/60 bg-cyan-400/10 text-cyan-200"
+                style={{ ['--glow-rgb' as string]: '0,210,255' }}
+              >
+                <Search className="h-4.5 w-4.5" />
+              </button>
+            </form>
           )}
         </div>
       </div>

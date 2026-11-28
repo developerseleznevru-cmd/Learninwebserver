@@ -4,7 +4,7 @@
  * Для языков без официального логотипа остаётся иконка lucide.
  */
 export const languageLogos: Record<string, string> = {
-  basics: '/language-icons/basics.svg',
+  html5: '/language-icons/basics.svg',
   python: '/language-icons/python.svg',
   typescript: '/language-icons/typescript.svg',
   react: '/language-icons/react.svg',
