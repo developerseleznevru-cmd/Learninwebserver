@@ -7,14 +7,24 @@ import ProgressBar from './ProgressBar';
 
 interface HeroProps {
   onLoginClick: () => void;
+  /** Фильтр каталога по бейджу уровня (поднят в App) */
+  levelFilter: string;
+  onLevelFilterChange: (value: string) => void;
+  /** Отправка формы: прокрутка к каталогу с результатами */
+  onLevelFilterSubmit: () => void;
 }
 
 /**
  * Hero-секция: приветствие + мини-виджет дневного прогресса.
- * Для гостя вместо статистики показывается вход и регистрация.
+ * Для гостя вместо статистики показывается фильтр каталога по уровню.
  * Адаптив: на десктопе две колонки, на мобильном — одна.
  */
-export default function Hero({ onLoginClick }: HeroProps) {
+export default function Hero({
+  onLoginClick,
+  levelFilter,
+  onLevelFilterChange,
+  onLevelFilterSubmit,
+}: HeroProps) {
   const { user } = useAuth();
   const { dailyDone, dailyGoal, level, rank, streakDays } = currentUser;
   const percent = Math.round((dailyDone / dailyGoal) * 100);
@@ -25,7 +35,7 @@ export default function Hero({ onLoginClick }: HeroProps) {
       initial={{ opacity: 0, y: 24 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.6, ease: 'easeOut' }}
-      className="grid items-center gap-8 pt-10 pb-4 lg:grid-cols-[1.4fr_1fr] lg:pt-14"
+      className="grid items-center gap-8 pt-1 pb-4 lg:pt-2 lg:grid-cols-[1.4fr_1fr]"
     >
       {/* Приветствие */}
       <div>
@@ -66,45 +76,48 @@ export default function Hero({ onLoginClick }: HeroProps) {
           )}
         </p>
 
-        {/* Быстрые метрики или призыв войти */}
-        <div className="mt-6 flex flex-wrap items-center gap-3">
-          {user ? (
-            <>
-              <span className="flex items-center gap-2 rounded-lg border border-slate-800 bg-slate-900/60 px-3.5 py-2 text-sm text-slate-300">
-                <Flame className="h-4 w-4 text-orange-400" /> Стрик {streakDays} дней
-              </span>
-              <span className="flex items-center gap-2 rounded-lg border border-slate-800 bg-slate-900/60 px-3.5 py-2 text-sm text-slate-300">
-                <Zap className="h-4 w-4 text-fuchsia-400" />{' '}
-                {currentUser.xp.toLocaleString('ru-RU')} XP
-              </span>
-              <span className="flex items-center gap-2 rounded-lg border border-slate-800 bg-slate-900/60 px-3.5 py-2 text-sm text-slate-300">
-                <Clock className="h-4 w-4 text-cyan-400" /> ~15 мин до цели
-              </span>
-            </>
-          ) : (
-            /* Поле фильтрации курсов (пока без функционала) + кнопка поиска */
-            <form
-              role="search"
-              onSubmit={(event) => event.preventDefault()}
-              className="flex w-full max-w-md items-center gap-2"
-            >
-              <input
-                type="text"
-                placeholder="Фильтр курсов…"
-                aria-label="Фильтр курсов"
-                className="min-w-0 flex-1 rounded-lg border border-slate-800 bg-slate-900/60 px-3.5 py-2.5 text-sm text-slate-200 transition-colors outline-none placeholder:text-slate-500 focus:border-cyan-400/60 focus:shadow-[0_0_14px_rgba(0,210,255,0.25)]"
-              />
-              <button
-                type="submit"
-                aria-label="Найти курс"
-                className="neon-btn grid h-10 w-10 shrink-0 place-items-center rounded-lg border border-cyan-400/60 bg-cyan-400/10 text-cyan-200"
-                style={{ ['--glow-rgb' as string]: '0,210,255' }}
-              >
-                <Search className="h-4.5 w-4.5" />
-              </button>
-            </form>
-          )}
-        </div>
+        {/* Фильтр каталога по уровню (бейджи «Лёгкий / Средний / Сложный») — виден всем */}
+        <form
+          role="search"
+          onSubmit={(event) => {
+            event.preventDefault();
+            onLevelFilterSubmit();
+          }}
+          className="mt-6 flex w-full max-w-md items-center gap-2"
+        >
+          <input
+            type="text"
+            value={levelFilter}
+            onChange={(event) => onLevelFilterChange(event.target.value)}
+            placeholder="Лёгкий / Средний / Сложный…"
+            aria-label="Фильтр курсов по уровню"
+            className="min-w-0 flex-1 rounded-lg border border-slate-800 bg-slate-900/60 px-3.5 py-2.5 text-sm text-slate-200 transition-colors outline-none placeholder:text-slate-500 focus:border-cyan-400/60 focus:shadow-[0_0_14px_rgba(0,210,255,0.25)]"
+          />
+          <button
+            type="submit"
+            aria-label="Найти курс"
+            className="neon-btn grid h-10 w-10 shrink-0 place-items-center rounded-lg border border-cyan-400/60 bg-cyan-400/10 text-cyan-200"
+            style={{ ['--glow-rgb' as string]: '0,210,255' }}
+          >
+            <Search className="h-4.5 w-4.5" />
+          </button>
+        </form>
+
+        {/* Быстрые метрики — только для залогиненного пользователя */}
+        {user && (
+          <div className="mt-4 flex flex-wrap items-center gap-3">
+            <span className="flex items-center gap-2 rounded-lg border border-slate-800 bg-slate-900/60 px-3.5 py-2 text-sm text-slate-300">
+              <Flame className="h-4 w-4 text-orange-400" /> Стрик {streakDays} дней
+            </span>
+            <span className="flex items-center gap-2 rounded-lg border border-slate-800 bg-slate-900/60 px-3.5 py-2 text-sm text-slate-300">
+              <Zap className="h-4 w-4 text-fuchsia-400" />{' '}
+              {currentUser.xp.toLocaleString('ru-RU')} XP
+            </span>
+            <span className="flex items-center gap-2 rounded-lg border border-slate-800 bg-slate-900/60 px-3.5 py-2 text-sm text-slate-300">
+              <Clock className="h-4 w-4 text-cyan-400" /> ~15 мин до цели
+            </span>
+          </div>
+        )}
       </div>
 
       {/* Виджет дневного прогресса */}

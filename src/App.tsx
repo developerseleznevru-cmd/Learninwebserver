@@ -32,6 +32,9 @@ const initialCompleted = Object.fromEntries(
 /** Сколько карточек курсов показываем на одной странице каталога */
 const PAGE_SIZE = 16;
 
+/** Нормализация текста для сравнения: ё → е, чтобы «легкий» == «лёгкий» */
+const normalize = (text: string) => text.toLowerCase().replace(/ё/g, 'е').trim();
+
 /**
  * Главная страница (Dashboard) тренажёра CodePulse.
  * Экраны: каталог курсов → страница курса → страница задания.
@@ -39,6 +42,8 @@ const PAGE_SIZE = 16;
 export default function App() {
   const [activeFilter, setActiveFilter] = useState<FilterId>('all');
   const [query, setQuery] = useState('');
+  // Фильтр по бейджу уровня из Hero: «Лёгкий / Средний / Сложный уровень»
+  const [levelFilter, setLevelFilter] = useState('');
   const [page, setPage] = useState(1);
   const [section, setSection] = useState<SectionId>('trainer');
   const [completed, setCompleted] = useState<Record<string, number[]>>(initialCompleted);
@@ -69,21 +74,29 @@ export default function App() {
   const openLesson = openLessonIndex !== null ? openLessons[openLessonIndex] : undefined;
 
   // Курсы, попадающие в выбранную вкладку; при активном поиске — совпадения по запросу
-  // (поиск идёт по всем курсам независимо от фильтра: название, описание, уровень)
+  // (поиск идёт по всем курсам независимо от фильтра: название, описание, уровень).
+  // Фильтр уровня из Hero применяется поверх: ищет совпадение с бейджем level.
   const visibleLanguages = useMemo(() => {
     const q = query.trim().toLowerCase();
+    let list: Language[];
     if (q) {
-      return courses.filter(
+      list = courses.filter(
         (lang) =>
           lang.name.toLowerCase().includes(q) ||
           lang.description.toLowerCase().includes(q) ||
           lang.level.toLowerCase().includes(q),
       );
+    } else {
+      list =
+        activeFilter === 'all'
+          ? courses
+          : courses.filter((lang) => lang.categories.includes(activeFilter));
     }
-    return activeFilter === 'all'
-      ? courses
-      : courses.filter((lang) => lang.categories.includes(activeFilter));
-  }, [activeFilter, courses, query]);
+
+    const lv = normalize(levelFilter);
+    if (lv) list = list.filter((lang) => normalize(lang.level).includes(lv));
+    return list;
+  }, [activeFilter, courses, levelFilter, query]);
 
   // Счётчики для бейджей на вкладках
   const counts = useMemo(() => {
@@ -128,6 +141,12 @@ export default function App() {
   // Новый поисковый запрос — снова первая страница
   const changeQuery = (value: string) => {
     setQuery(value);
+    setPage(1);
+  };
+
+  // Изменение фильтра уровня (поле в Hero) — каталог с первой страницы
+  const changeLevelFilter = (value: string) => {
+    setLevelFilter(value);
     setPage(1);
   };
 
@@ -246,7 +265,12 @@ export default function App() {
           <RoadmapSection courses={courses} onOpenCourse={openCoursePage} />
         ) : (
           <>
-            <Hero onLoginClick={() => setAuthMode('login')} />
+            <Hero
+              onLoginClick={() => setAuthMode('login')}
+              levelFilter={levelFilter}
+              onLevelFilterChange={changeLevelFilter}
+              onLevelFilterSubmit={handleSearchSubmit}
+            />
 
             {/* ===== Каталог курсов + сайдбар ===== */}
             <div
@@ -267,14 +291,27 @@ export default function App() {
                   />
                 </div>
 
-                {/* Подсказка по активному поиску + сброс */}
-                {query.trim() && (
+                {/* Подсказка по активному поиску / фильтру уровня + сброс */}
+                {(query.trim() || levelFilter.trim()) && (
                   <p className="mt-4 flex flex-wrap items-center gap-2 text-sm text-slate-400">
-                    Результаты поиска «<span className="text-cyan-300">{query.trim()}</span>»:
+                    {query.trim() ? (
+                      <>
+                        Результаты поиска «
+                        <span className="text-cyan-300">{query.trim()}</span>»:
+                      </>
+                    ) : (
+                      <>
+                        Фильтр по уровню «
+                        <span className="text-cyan-300">{levelFilter.trim()}</span>»:
+                      </>
+                    )}
                     <span className="font-semibold text-white">{visibleLanguages.length}</span>
                     <button
                       type="button"
-                      onClick={() => changeQuery('')}
+                      onClick={() => {
+                        changeQuery('');
+                        changeLevelFilter('');
+                      }}
                       className="rounded-full border border-slate-700 px-2.5 py-0.5 text-xs text-slate-400 transition-colors hover:border-cyan-400/50 hover:text-cyan-300"
                     >
                       Сбросить
@@ -316,17 +353,22 @@ export default function App() {
                   <div className="mt-6 flex flex-col items-center gap-3 rounded-2xl border border-dashed border-slate-800 bg-slate-900/40 py-14 text-center">
                     <SearchX className="h-8 w-8 text-slate-600" />
                     <p className="text-sm text-slate-500">
-                      {query.trim()
-                        ? `По запросу «${query.trim()}» ничего не найдено.`
-                        : 'В этой категории курсов пока нет.'}
+                      {levelFilter.trim()
+                        ? `По уровню «${levelFilter.trim()}» курсов не найдено.`
+                        : query.trim()
+                          ? `По запросу «${query.trim()}» ничего не найдено.`
+                          : 'В этой категории курсов пока нет.'}
                     </p>
-                    {query.trim() && (
+                    {(query.trim() || levelFilter.trim()) && (
                       <button
                         type="button"
-                        onClick={() => changeQuery('')}
+                        onClick={() => {
+                          changeQuery('');
+                          changeLevelFilter('');
+                        }}
                         className="rounded-lg border border-cyan-400/50 bg-cyan-400/10 px-4 py-2 text-sm font-semibold text-cyan-200 transition-shadow hover:shadow-[0_0_16px_rgba(0,210,255,0.35)]"
                       >
-                        Сбросить поиск
+                        Сбросить фильтр
                       </button>
                     )}
                   </div>
